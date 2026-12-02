@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <!-- Questa riga fa sì che la pagina si adatti bene allo schermo del telefono -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anfiteatro Caffè – Menù digitale</title>
+
+  <style>
+    /* =========================================================
+       1. COLORI E MISURE PRINCIPALI
+       Cambiando i valori qui, cambia l'aspetto di tutta l'app.
+       ========================================================= */
+    :root {
+      --verde: #1f8a5b;
+      --verde-chiaro: #e6f4ec;
+      --blu: #14243d;
+      --blu-medio: #2b3f5f;
+      --sfondo: #f6f7f3;
+      --bianco: #ffffff;
+      --grigio: #6b7280;
+      --rosso: #ff6b6b;
+      --raggio: 18px;                                  /* arrotondamento degli angoli */
+      --ombra: 0 6px 20px rgba(20, 36, 61, 0.08);      /* ombra leggera delle schede */
+    }
+
+    /* Azzera margini e spaziature predefinite del browser */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--sfondo);
+      color: var(--blu);
+      padding-bottom: 170px; /* spazio vuoto in fondo, così il carrello fisso non copre i prodotti */
+    }
+
+    /* =========================================================
+       2. INTESTAZIONE (logo + pulsante cameriere)
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--blu), var(--blu-medio));
+      color: var(--bianco);
+      padding: 22px 18px 20px;
+      border-radius: 0 0 28px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; letter-spacing: 0.5px; }
+    .logo h1 span { color: #5fd39b; } /* la parola "Caffè" in verde */
+    .logo p { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+
+    .btn-cameriere {
+      background: var(--verde);
+      color: var(--bianco);
+      border: none;
+      border-radius: 999px;          /* forma a "pillola" */
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .btn-cameriere:active { transform: scale(0.94); } /* piccolo "schiacciamento" al tocco */
+
+    /* =========================================================
+       3. SCHEDE DELLE CATEGORIE
+       ========================================================= */
+    nav {
+      position: sticky;   /* resta attaccata in alto quando scorri */
+      top: 0;
+      z-index: 5;
+      background: var(--sfondo);
+      padding: 14px 12px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;   /* su schermi stretti si può scorrere di lato */
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    nav::-webkit-scrollbar { display: none; }
+
+    .scheda {
+      flex-shrink: 0;
+      border: none;
+      background: var(--bianco);
+      color: var(--blu);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: var(--ombra);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .scheda.attiva { background: var(--verde); color: var(--bianco); }
+
+    /* =========================================================
+       4. ELENCO PRODOTTI
+       ========================================================= */
+    main { padding: 6px 14px; max-width: 640px; margin: 0 auto; }
+
+    .prodotto {
+      background: var(--bianco);
+      border-radius: var(--raggio);
+      box-shadow: var(--ombra);
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: comparsa 0.35s ease both; /* entra dal basso con dissolvenza */
+    }
+    @keyframes comparsa {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .emoji {
+      font-size: 2rem;
+      width: 56px; height: 56px;
+      flex-shrink: 0;
+      background: var(--verde-chiaro);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .info { flex: 1; min-width: 0; }
+    .info h3 { font-size: 1rem; }
+    .info p { font-size: 0.8rem; color: var(--grigio); margin: 3px 0 6px; }
+    .prezzo { font-weight: 700; color: var(--verde); }
+
+    /* Pulsanti + e − con il numero in mezzo */
+    .quantita { display: flex; align-items: center; gap: 8px; }
+    .quantita button {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: none;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .quantita button:active { transform: scale(0.85); }
+    .meno { background: #eef0f3; color: var(--blu); }
+    .piu  { background: var(--verde); color: var(--bianco); }
+    .num  { min-width: 18px; text-align: center; font-weight: 700; }
+
+    /* =========================================================
+       5. CARRELLO FISSO IN BASSO
+       ========================================================= */
+    .carrello {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 10;
+      background: var(--blu);
+      color: var(--bianco);
+      border-radius: 24px 24px 0 0;
+      padding: 14px 16px 18px;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+    }
+    .carrello-dentro { max-width: 640px; margin: 0 auto; }
+    .riga { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .riga + .riga { margin-top: 12px; }
+
+    .conteggio { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+    .badge { background: var(--verde); border-radius: 999px; padding: 2px 10px; font-weight: 700; display: inline-block; }
+    .badge.salta { animation: salta 0.35s; } /* "saltello" quando cambia il numero */
+    @keyframes salta { 50% { transform: scale(1.3); } }
+    .totale { font-size: 1.3rem; font-weight: 800; }
+
+    .tavolo {
+      width: 110px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .tavolo.errore { border-color: var(--rosso); animation: trema 0.3s; } /* trema se manca il tavolo */
+    @keyframes trema { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    .btn-invia {
+      flex: 1;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--verde);
+      color: var(--bianco);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-invia:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* =========================================================
+       6. FINESTRE A COMPARSA (riepilogo ordine e cameriere)
+       ========================================================= */
+    .sfondo-modale {
+      position: fixed;
+      inset: 0;                               /* copre tutto lo schermo */
+      background: rgba(20, 36, 61, 0.55);
+      display: flex;
+      align-items: flex-end;                  /* la finestra sale dal basso */
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;                   /* invisibile e non cliccabile... */
+      transition: opacity 0.3s;
+    }
+    .sfondo-modale.visibile { opacity: 1; pointer-events: auto; } /* ...finché non aggiungiamo "visibile" */
+    .sfondo-modale.centro { align-items: center; padding: 20px; }
+
+    .modale {
+      background: var(--bianco);
+      width: 100%;
+      max-width: 640px;
+      border-radius: 26px 26px 0 0;
+      padding: 24px 20px 28px;
+      max-height: 85vh;
+      overflow-y: auto;
+      transform: translateY(100%);            /* parte nascosta sotto lo schermo */
+      transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+    .sfondo-modale.visibile .modale { transform: none; }
+
+    .spunta {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: var(--verde);
+      color: var(--bianco);
+      font-size: 2rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+    }
+    .sfondo-modale.visibile .spunta { animation: pop 0.5s ease 0.25s both; }
+    @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+    .modale h2, .avviso h2 { text-align: center; margin-bottom: 4px; }
+    .sottotitolo { text-align: center; color: var(--grigio); margin-bottom: 16px; }
+    .voce { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e2e5ea; font-size: 0.95rem; }
+    .voce-totale { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; padding-top: 12px; }
+
+    .btn-chiudi {
+      margin-top: 20px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--blu);
+      color: var(--bianco);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Finestra del cameriere: piccola e al centro */
+    .avviso {
+      background: var(--bianco);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      max-width: 320px;
+      width: 100%;
+      transform: scale(0.7);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    }
+    .sfondo-modale.visibile .avviso { transform: scale(1); }
+    .campanella { font-size: 3.5rem; display: inline-block; transform-origin: top center; margin-bottom: 8px; }
+    .sfondo-modale.visibile .campanella { animation: suona 0.6s ease-in-out 3; } /* oscilla 3 volte */
+    @keyframes suona {
+      0%, 100% { transform: rotate(0); }
+      25%      { transform: rotate(18deg); }
+      75%      { transform: rotate(-18deg); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===================== INTESTAZIONE ===================== -->
+  <header>
+    <div class="logo">
+      <h1>Anfiteatro <span>Caffè</span></h1>
+      <p>Ordina direttamente dal tuo tavolo</p>
+    </div>
+    <button class="btn-cameriere" id="btnCameriere">🔔 Cameriere</button>
+  </header>
+
+  <!-- Qui JavaScript inserirà le schede delle categorie -->
+  <nav id="schede"></nav>
+
+  <!-- Qui JavaScript inserirà i prodotti della categoria scelta -->
+  <main id="listaProdotti"></main>
+
+  <!-- ===================== CARRELLO ===================== -->
+  <div class="carrello">
+    <div class="carrello-dentro">
+      <div class="riga">
+        <div class="conteggio">🛒 <span class="badge" id="numArticoli">0</span> articoli</div>
+        <div class="totale" id="totale">0,00 €</div>
+      </div>
+      <div class="riga">
+        <input class="tavolo" id="inputTavolo" type="number" min="1" inputmode="numeric" placeholder="N° tavolo">
+        <button class="btn-invia" id="btnInvia" disabled>Invia ordine</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RIEPILOGO ORDINE ===================== -->
+  <div class="sfondo-modale" id="modaleOrdine">
+    <div class="modale">
+      <div class="spunta">✓</div>
+      <h2>Ordine inviato!</h2>
+      <p class="sottotitolo" id="testoTavolo"></p>
+      <div id="riepilogo"></div>
+      <button class="btn-chiudi" id="btnNuovoOrdine">Nuovo ordine</button>
+    </div>
+  </div>
+
+  <!-- ===================== CHIAMATA CAMERIERE ===================== -->
+  <div class="sfondo-modale centro" id="modaleCameriere">
+    <div class="avviso">
+      <div class="campanella">🔔</div>
+      <h2>Cameriere in arrivo!</h2>
+      <p class="sottotitolo" id="testoCameriere">Arriviamo subito da te.</p>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       DATI: IL MENÙ
+       Per aggiungere un prodotto copia una riga e cambia i valori.
+       Ogni prodotto deve avere un "id" diverso da tutti gli altri.
+       ========================================================= */
+    const PRODOTTI = [
+      // ---------- CAFFETTERIA ----------
+      { id: 1,  categoria: "Caffetteria", nome: "Espresso",        descrizione: "Miscela 100% arabica, crema densa",       prezzo: 1.20, emoji: "☕" },
+      { id: 2,  categoria: "Caffetteria", nome: "Caffè macchiato", descrizione: "Espresso con un velo di latte montato",   prezzo: 1.30, emoji: "🥛" },
+      { id: 3,  categoria: "Caffetteria", nome: "Cappuccino",      descrizione: "Espresso e latte montato a regola d'arte", prezzo: 1.70, emoji: "☕" },
+      { id: 4,  categoria: "Caffetteria", nome: "Caffè ginseng",   descrizione: "Dolce e cremoso, in tazza piccola o grande", prezzo: 1.80, emoji: "🌰" },
+      { id: 5,  categoria: "Caffetteria", nome: "Cornetto",        descrizione: "Vuoto, crema, cioccolato o marmellata",   prezzo: 1.50, emoji: "🥐" },
+
+      // ---------- APERITIVI ----------
+      { id: 6,  categoria: "Aperitivi", nome: "Aperol Spritz",     descrizione: "Aperol, prosecco e soda, con arancia",    prezzo: 5.00, emoji: "🍊" },
+      { id: 7,  categoria: "Aperitivi", nome: "Campari Spritz",    descrizione: "Più deciso e amaro del classico",         prezzo: 5.50, emoji: "🍷" },
+      { id: 8,  categoria: "Aperitivi", nome: "Calice di Prosecco", descrizione: "Prosecco DOC ben freddo",                prezzo: 4.50, emoji: "🥂" },
+      { id: 9,  categoria: "Aperitivi", nome: "Analcolico alla frutta", descrizione: "Succhi freschi e soda, senza alcol", prezzo: 4.00, emoji: "🍹" },
+      { id: 10, categoria: "Aperitivi", nome: "Birra media alla spina", descrizione: "Bionda chiara, 0,4 l",               prezzo: 5.00, emoji: "🍺" },
+
+      // ---------- COCKTAIL ----------
+      { id: 11, categoria: "Cocktail", nome: "Negroni",            descrizione: "Gin, Campari e vermouth rosso",           prezzo: 7.00, emoji: "🍸" },
+      { id: 12, categoria: "Cocktail", nome: "Americano",          descrizione: "Campari, vermouth rosso e soda",          prezzo: 6.50, emoji: "🥃" },
+      { id: 13, categoria: "Cocktail", nome: "Mojito",             descrizione: "Rum, lime, menta fresca e zucchero di canna", prezzo: 7.50, emoji: "🌿" },
+      { id: 14, categoria: "Cocktail", nome: "Gin Tonic",          descrizione: "Gin premium e acqua tonica",              prezzo: 7.00, emoji: "🧊" },
+      { id: 15, categoria: "Cocktail", nome: "Moscow Mule",        descrizione: "Vodka, ginger beer e lime",               prezzo: 7.50, emoji: "🍋" },
+
+      // ---------- SNACK ----------
+      { id: 16, categoria: "Snack", nome: "Tramezzino",            descrizione: "Tonno e pomodoro o prosciutto e formaggio", prezzo: 3.00, emoji: "🥪" },
+      { id: 17, categoria: "Snack", nome: "Toast",                 descrizione: "Prosciutto cotto e formaggio filante",    prezzo: 3.50, emoji: "🍞" },
+      { id: 18, categoria: "Snack", nome: "Patatine",              descrizione: "Ciotola di patatine croccanti",           prezzo: 2.00, emoji: "🍟" },
+      { id: 19, categoria: "Snack", nome: "Olive ascolane",        descrizione: "Sei pezzi, fritte al momento",            prezzo: 4.50, emoji: "🫒" },
+      { id: 20, categoria: "Snack", nome: "Tagliere misto",        descrizione: "Salumi e formaggi locali per due",        prezzo: 9.00, emoji: "🧀" }
+    ];
+
+    // Le categorie, nell'ordine in cui appaiono nelle schede
+    const CATEGORIE = ["Caffetteria", "Aperitivi", "Cocktail", "Snack"];
+
+    /* =========================================================
+       STATO DELL'APP (le informazioni che cambiano mentre la usi)
+       ========================================================= */
+    let categoriaAttiva = CATEGORIE[0]; // all'inizio si vede la prima categoria
+    let carrello = {};                  // esempio: { 1: 2, 6: 1 } = 2 espressi e 1 spritz
+
+    /* =========================================================
+       ELEMENTI DELLA PAGINA che useremo spesso
+       ========================================================= */
+    const contenitoreSchede   = document.getElementById("schede");
+    const contenitoreProdotti = document.getElementById("listaProdotti");
+    const numArticoli   = document.getElementById("numArticoli");
+    const totale        = document.getElementById("totale");
+    const inputTavolo   = document.getElementById("inputTavolo");
+    const btnInvia      = document.getElementById("btnInvia");
+    const modaleOrdine  = document.getElementById("modaleOrdine");
+    const modaleCameriere = document.getElementById("modaleCameriere");
+
+    /* =========================================================
+       FUNZIONI DI AIUTO
+       ========================================================= */
+
+    // Trasforma un numero in prezzo italiano: 1.5 -> "1,50 €"
+    function formattaPrezzo(numero) {
+      return numero.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+    }
+
+    // Cerca un prodotto nell'array partendo dal suo id
+    function trovaProdotto(id) {
+      return PRODOTTI.find(p => p.id === id);
+    }
+
+    /* =========================================================
+       DISEGNARE LE SCHEDE DELLE CATEGORIE
+       ========================================================= */
+    function disegnaSchede() {
+      contenitoreSchede.innerHTML = ""; // svuota prima di ridisegnare
+
+      CATEGORIE.forEach(categoria => {
+        const bottone = document.createElement("button");
+        bottone.className = "scheda";
+        if (categoria === categoriaAttiva) bottone.classList.add("attiva");
+        bottone.textContent = categoria;
+
+        // Quando tocchi la scheda, cambia categoria e ridisegna tutto
+        bottone.addEventListener("click", () => {
+          categoriaAttiva = categoria;
+          disegnaSchede();
+          disegnaProdotti();
+        });
+
+        contenitoreSchede.appendChild(bottone);
+      });
+    }
+
+    /* =========================================================
+       DISEGNARE I PRODOTTI DELLA CATEGORIA ATTIVA
+       ========================================================= */
+    function disegnaProdotti() {
+      contenitoreProdotti.innerHTML = "";
+
+      // Tieni solo i prodotti della categoria scelta
+      const prodottiVisibili = PRODOTTI.filter(p => p.categoria === categoriaAttiva);
+
+      prodottiVisibili.forEach((p, indice) => {
+        const scheda = document.createElement("div");
+        scheda.className = "prodotto";
+        scheda.style.animationDelay = (indice * 0.05) + "s"; // compaiono uno dopo l'altro
+
+        const quantita = carrello[p.id] || 0; // se non è nel carrello, è 0
+
+        scheda.innerHTML = `
+          <div class="emoji">${p.emoji}</div>
+          <div class="info">
+            <h3>${p.nome}</h3>
+            <p>${p.descrizione}</p>
+            <span class="prezzo">${formattaPrezzo(p.prezzo)}</span>
+          </div>
+          <div class="quantita">
+            <button class="meno" aria-label="Togli ${p.nome}">−</button>
+            <span class="num" id="num-${p.id}">${quantita}</span>
+            <button class="piu" aria-label="Aggiungi ${p.nome}">+</button>
+          </div>
+        `;
+
+        // Colleghiamo i due pulsanti alla funzione che cambia la quantità
+        scheda.querySelector(".meno").addEventListener("click", () => cambiaQuantita(p.id, -1));
+        scheda.querySelector(".piu").addEventListener("click", () => cambiaQuantita(p.id, +1));
+
+        contenitoreProdotti.appendChild(scheda);
+      });
+    }
+
+    /* =========================================================
+       AGGIUNGERE / TOGLIERE DAL CARRELLO
+       delta vale +1 (aggiungi) oppure -1 (togli)
+       ========================================================= */
+    function cambiaQuantita(id, delta) {
+      const nuovaQuantita = (carrello[id] || 0) + delta;
+
+      if (nuovaQuantita <= 0) {
+        delete carrello[id];          // a zero lo togliamo del tutto
+      } else {
+        carrello[id] = nuovaQuantita;
+      }
+
+      // Aggiorniamo solo il numerino di quel prodotto (senza ridisegnare la lista)
+      const numerino = document.getElementById("num-" + id);
+      if (numerino) numerino.textContent = carrello[id] || 0;
+
+      aggiornaCarrello();
+    }
+
+    /* =========================================================
+       AGGIORNARE LA BARRA DEL CARRELLO (articoli e totale)
+       ========================================================= */
+    function aggiornaCarrello() {
+      let articoli = 0;
+      let somma = 0;
+
+      // Scorriamo ogni prodotto presente nel carrello
+      for (const id in carrello) {
+        const prodotto = trovaProdotto(Number(id));
+        articoli += carrello[id];
+        somma += prodotto.prezzo * carrello[id];
+      }
+
+      numArticoli.textContent = articoli;
+      totale.textContent = formattaPrezzo(somma);
+      btnInvia.disabled = articoli === 0; // non si può inviare un ordine vuoto
+
+      // Facciamo "saltare" il numero per dare un riscontro visivo
+      numArticoli.classList.remove("salta");
+      void numArticoli.offsetWidth;       // trucco per far ripartire l'animazione
+      numArticoli.classList.add("salta");
+    }
+
+    /* =========================================================
+       INVIARE L'ORDINE (mostra il riepilogo)
+       ========================================================= */
+    function inviaOrdine() {
+      const tavolo = inputTavolo.value.trim();
+
+      // Se manca il numero del tavolo, facciamo tremare il campo
+      if (tavolo === "" || Number(tavolo) < 1) {
+        inputTavolo.classList.remove("errore");
+        void inputTavolo.offsetWidth;
+        inputTavolo.classList.add("errore");
+        inputTavolo.focus();
+        return; // ci fermiamo qui
+      }
+      inputTavolo.classList.remove("errore");
+
+      // Costruiamo l'elenco dei prodotti ordinati
+      let html = "";
+      let somma = 0;
+      for (const id in carrello) {
+        const p = trovaProdotto(Number(id));
+        const q = carrello[id];
+        somma += p.prezzo * q;
+        html += `<div class="voce"><span>${q} × ${p.emoji} ${p.nome}</span><span>${formattaPrezzo(p.prezzo * q)}</span></div>`;
+      }
+      html += `<div class="voce-totale"><span>Totale</span><span>${formattaPrezzo(somma)}</span></div>`;
+
+      document.getElementById("riepilogo").innerHTML = html;
+      document.getElementById("testoTavolo").textContent = "Tavolo n° " + tavolo + " · arriva tutto a breve!";
+
+      modaleOrdine.classList.add("visibile"); // mostra la finestra con l'animazione
+    }
+
+    /* =========================================================
+       NUOVO ORDINE: chiude il riepilogo e svuota il carrello
+       ========================================================= */
+    function nuovoOrdine() {
+      modaleOrdine.classList.remove("visibile");
+      carrello = {};
+      disegnaProdotti();
+      aggiornaCarrello();
+    }
+
+    /* =========================================================
+       CHIAMARE IL CAMERIERE
+       ========================================================= */
+    function chiamaCameriere() {
+      const tavolo = inputTavolo.value.trim();
+      document.getElementById("testoCameriere").textContent =
+        tavolo ? "Arriviamo subito al tavolo n° " + tavolo + "." : "Arriviamo subito da te.";
+
+      modaleCameriere.classList.add("visibile");
+
+      // Dopo 2,5 secondi la finestra si chiude da sola
+      setTimeout(() => modaleCameriere.classList.remove("visibile"), 2500);
+    }
+
+    /* =========================================================
+       COLLEGARE I PULSANTI E AVVIARE L'APP
+       ========================================================= */
+    btnInvia.addEventListener("click", inviaOrdine);
+    document.getElementById("btnNuovoOrdine").addEventListener("click", nuovoOrdine);
+    document.getElementById("btnCameriere").addEventListener("click", chiamaCameriere);
+    modaleCameriere.addEventListener("click", () => modaleCameriere.classList.remove("visibile"));
+
+    // Primo disegno della pagina
+    disegnaSchede();
+    disegnaProdotti();
+  </script>
+</body>
+</html>

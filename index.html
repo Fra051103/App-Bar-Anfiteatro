@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anfiteatro Caffè</title>
+
+  <!-- =====================================================
+     PARTE 1: LO STILE (CSS)
+     Colori, font, spaziature e bottoni sono nel file style.css
+     (design "Cocktail Neon"; il precedente è in style-notturno-indaco.css).
+     ===================================================== -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Effetti visivi e animazioni (file separati, si possono togliere senza rompere l'app) -->
+  <link rel="stylesheet" href="effetti.css">
+  <script src="effetti.js"></script>
+  <!-- Pagina di dettaglio del prodotto (si apre toccando un prodotto nel menù) -->
+  <link rel="stylesheet" href="dettaglio.css">
+</head>
+
+<body>
+
+  <!-- =====================================================
+     PARTE 2: LE SCHERMATE (HTML)
+     Ci sono 3 schermate. Ne mostriamo UNA alla volta.
+     ===================================================== -->
+
+  <!-- ===== SCHERMATA 1: LOGIN ===== -->
+  <div id="schermata-login">
+    <header>
+      <h1>Anfiteatro <span>Caffè</span></h1>
+      <p>Benvenuto! Accedi per ordinare</p>
+    </header>
+
+    <div class="contenitore">
+      <!-- Modulo per i CLIENTI -->
+      <div class="card" id="form-cliente">
+        <h2>Ciao! 👋</h2>
+        <label for="nome">Nome</label>
+        <input id="nome" placeholder="Es. Marco">
+
+        <label for="telefono">Numero di telefono</label>
+        <input id="telefono" type="tel" placeholder="Es. 333 123 4567">
+
+        <label for="tavolo">Numero del tavolo</label>
+        <input id="tavolo" type="number" min="1" placeholder="Es. 5">
+
+        <p class="errore" id="errore-cliente"></p>
+        <button class="btn btn-verde" onclick="accediCliente()">Entra nel menù</button>
+        <button class="link" onclick="mostraFormProprietario()">Sei il proprietario? Accedi qui</button>
+      </div>
+
+      <!-- Modulo per il PROPRIETARIO (all'inizio è nascosto) -->
+      <div class="card nascosto" id="form-proprietario">
+        <h2>Area proprietario 🔑</h2>
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Inserisci la password">
+
+        <p class="errore" id="errore-proprietario"></p>
+        <button class="btn btn-blu" onclick="accediProprietario()">Accedi</button>
+        <button class="link" onclick="mostraFormCliente()">← Torna al login cliente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCHERMATA 2: MENÙ (quello che vede il cliente) ===== -->
+  <div id="schermata-menu" class="nascosto">
+    <header>
+      <div class="barra-header">
+        <div>
+          <h1>Anfiteatro <span>Caffè</span></h1>
+          <p id="saluto"></p>
+        </div>
+        <div>
+          <!-- Questo pulsante si vede solo se sei il proprietario -->
+          <button class="btn-piccolo nascosto" id="btn-gestisci" onclick="apriAdmin()">⚙️ Gestisci</button>
+          <button class="btn-piccolo" onclick="esci()">Esci</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="schede" id="schede"></div>
+    <div class="contenitore" id="lista-prodotti"></div>
+    <div class="spazio-carrello"></div>
+
+    <div class="carrello">
+      <div>
+        <div id="numero-articoli">0 articoli</div>
+        <div class="totale" id="totale">€ 0,00</div>
+      </div>
+      <div style="display:flex; gap:8px">
+        <button style="background:#fff; color:var(--blu)" onclick="chiamaCameriere()">🙋 Cameriere</button>
+        <button style="background:var(--verde); color:#fff" onclick="inviaOrdine()">Invia ordine</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCHERMATA 3: AREA PROPRIETARIO ===== -->
+  <div id="schermata-admin" class="nascosto">
+    <header>
+      <div class="barra-header">
+        <div>
+          <h1>Area <span>Proprietario</span></h1>
+          <p>Modifica il tuo menù</p>
+        </div>
+        <button class="btn-piccolo" onclick="esci()">Esci</button>
+      </div>
+    </header>
+
+    <div class="contenitore">
+      <button class="btn btn-verde" onclick="aggiungiProdotto()">+ Aggiungi un prodotto</button>
+      <button class="btn btn-bordo" onclick="apriMenu()">👀 Guarda il menù come un cliente</button>
+      <div id="lista-admin" style="margin-top:20px"></div>
+      <button class="btn btn-rosso" onclick="ripristinaMenu()">Ripristina il menù originale</button>
+    </div>
+  </div>
+
+  <!-- Finestra a comparsa, usata per messaggi e riepilogo ordine -->
+  <div id="finestra" class="finestra-sfondo nascosto" onclick="chiudiFinestra(event)">
+    <div class="finestra" id="contenuto-finestra"></div>
+  </div>
+
+
+  <!-- =====================================================
+     PARTE 3: IL CERVELLO (JAVASCRIPT)
+     Qui c'è tutta la logica: cosa succede quando premi i pulsanti.
+     ===================================================== -->
+  <script>
+
+    // ---------- 1. IMPOSTAZIONI ----------
+
+    // ⚠️ La password del proprietario. CAMBIALA con una tua!
+    const PASSWORD_PROPRIETARIO = "ciao123";
+
+    // Il numero WhatsApp a cui arrivano gli ordini (39 = prefisso Italia, senza + e senza spazi)
+    const NUMERO_WHATSAPP = "393922243475";
+
+    // Le categorie del menù
+    const CATEGORIE = ["Caffetteria", "Aperitivi", "Cocktail", "Snack"];
+
+    // Il menù "di partenza". Si usa la prima volta, o se premi "Ripristina".
+    const PRODOTTI_INIZIALI = [
+      // Le foto sono nella cartella "img" (fonti e licenze in img/CREDITI.md)
+      { id: 1, categoria: "Caffetteria", nome: "Espresso", descrizione: "Miscela della casa", prezzo: 1.20, emoji: "☕", immagine: "img/espresso.jpg" },
+      { id: 2, categoria: "Caffetteria", nome: "Cappuccino", descrizione: "Con latte montato a crema", prezzo: 1.60, emoji: "☕", immagine: "img/cappuccino.jpg" },
+      { id: 3, categoria: "Caffetteria", nome: "Caffè al ginseng", descrizione: "Tazza piccola o grande", prezzo: 1.80, emoji: "🫖", immagine: "img/ginseng.jpg" },
+      { id: 4, categoria: "Caffetteria", nome: "Cornetto", descrizione: "Vuoto, crema o marmellata", prezzo: 1.30, emoji: "🥐", immagine: "img/cornetto.jpg" },
+      { id: 5, categoria: "Aperitivi", nome: "Spritz Aperol", descrizione: "Prosecco, Aperol, soda", prezzo: 5.00, emoji: "🍹", immagine: "img/spritz-aperol.jpg" },
+      { id: 6, categoria: "Aperitivi", nome: "Spritz Campari", descrizione: "Più amaro e deciso", prezzo: 5.00, emoji: "🍹", immagine: "img/spritz-campari.jpg" },
+      { id: 7, categoria: "Aperitivi", nome: "Calice di Prosecco", descrizione: "Bollicine fresche", prezzo: 4.00, emoji: "🥂", immagine: "img/prosecco.jpg" },
+      { id: 8, categoria: "Aperitivi", nome: "Analcolico alla frutta", descrizione: "Agrumi e frutti rossi", prezzo: 3.50, emoji: "🍊", immagine: "img/analcolico-frutta.jpg" },
+      { id: 9, categoria: "Cocktail", nome: "Negroni", descrizione: "Gin, vermouth rosso, bitter", prezzo: 7.00, emoji: "🥃", immagine: "img/negroni.jpg" },
+      { id: 10, categoria: "Cocktail", nome: "Mojito", descrizione: "Rum, lime, menta, zucchero", prezzo: 7.00, emoji: "🌿", immagine: "img/mojito.jpg" },
+      { id: 11, categoria: "Cocktail", nome: "Gin Tonic", descrizione: "Gin a scelta e tonica", prezzo: 7.00, emoji: "🍸", immagine: "img/gin-tonic.jpg" },
+      { id: 12, categoria: "Cocktail", nome: "Moscow Mule", descrizione: "Vodka, ginger beer, lime", prezzo: 7.50, emoji: "🍋", immagine: "img/moscow-mule.jpg" },
+      { id: 17, categoria: "Cocktail", nome: "Americano", descrizione: "Bitter, vermouth rosso e soda", prezzo: 6.50, emoji: "🥃", immagine: "img/americano.jpg" },
+      { id: 18, categoria: "Cocktail", nome: "Negroni Sbagliato", descrizione: "Bitter, vermouth rosso e prosecco", prezzo: 7.00, emoji: "🥂", immagine: "img/negroni-sbagliato.jpg" },
+      { id: 19, categoria: "Cocktail", nome: "Americano Sbagliato", descrizione: "Bitter, vermouth rosso, prosecco e soda", prezzo: 6.50, emoji: "🍷", immagine: "img/americano-sbagliato.jpg" },
+      { id: 20, categoria: "Cocktail", nome: "Vodka Tonic", descrizione: "Vodka e acqua tonica, con lime", prezzo: 7.00, emoji: "🧊", immagine: "img/vodka-tonic.jpg" },
+      { id: 21, categoria: "Cocktail", nome: "Vodka Lemon", descrizione: "Vodka e lemon soda, con limone", prezzo: 7.00, emoji: "🍋", immagine: "img/vodka-lemon.jpg" },
+      { id: 22, categoria: "Cocktail", nome: "Rum e Cola", descrizione: "Rum, cola e una fetta di lime", prezzo: 7.00, emoji: "🥤", immagine: "img/rum-cola.jpg" },
+      { id: 23, categoria: "Cocktail", nome: "Sex on the Beach", descrizione: "Vodka, pesca, arancia e mirtillo rosso", prezzo: 8.00, emoji: "🍑", immagine: "img/sex-on-the-beach.jpg" },
+      { id: 13, categoria: "Snack", nome: "Tramezzino", descrizione: "Tonno, prosciutto o verdure", prezzo: 2.80, emoji: "🥪", immagine: "img/tramezzino.jpg" },
+      { id: 14, categoria: "Snack", nome: "Patatine", descrizione: "Ciotola per l'aperitivo", prezzo: 2.50, emoji: "🍟", immagine: "img/patatine.jpg" },
+      { id: 15, categoria: "Snack", nome: "Olive", descrizione: "Olive verdi condite", prezzo: 3.00, emoji: "🫒", immagine: "img/olive.jpg" },
+      { id: 16, categoria: "Snack", nome: "Tagliere misto", descrizione: "Salumi e formaggi locali", prezzo: 9.00, emoji: "🧀", immagine: "img/tagliere.jpg" }
+    ];
+
+
+    // ---------- 2. LE "SCATOLE" DOVE TENIAMO I DATI ----------
+
+    let prodotti = caricaProdotti();   // il menù attuale
+    let carrello = {};                 // cosa ha scelto il cliente: { idProdotto: quantità }
+    let categoriaAttiva = CATEGORIE[0];
+    let utente = null;                 // chi ha fatto il login
+
+
+    // ---------- 3. SALVARE E CARICARE (memoria del browser) ----------
+
+    // Legge il menù salvato. Se non c'è, usa quello di partenza.
+    function caricaProdotti() {
+      const salvati = localStorage.getItem("anfiteatro_prodotti");
+      if (salvati) return JSON.parse(salvati);
+      return JSON.parse(JSON.stringify(PRODOTTI_INIZIALI)); // ne fa una copia
+    }
+
+    // Salva il menù nella memoria del browser. Risponde true se ci riesce.
+    function salvaProdotti() {
+      try {
+        localStorage.setItem("anfiteatro_prodotti", JSON.stringify(prodotti));
+        mostraAvviso("✓ Salvato");
+        return true;
+      } catch (errore) {
+        mostraFinestra('<div class="icona">⚠️</div><h2>Memoria piena</h2><p>Usa foto più piccole o eliminane qualcuna.</p>');
+        return false;
+      }
+    }
+
+
+    // ---------- 4. CAMBIARE SCHERMATA ----------
+
+    function mostraSchermata(nome) {
+      document.getElementById("schermata-login").classList.add("nascosto");
+      document.getElementById("schermata-menu").classList.add("nascosto");
+      document.getElementById("schermata-admin").classList.add("nascosto");
+      document.getElementById("schermata-" + nome).classList.remove("nascosto");
+      window.scrollTo(0, 0);
+    }
+
+    function mostraFormProprietario() {
+      document.getElementById("form-cliente").classList.add("nascosto");
+      document.getElementById("form-proprietario").classList.remove("nascosto");
+    }
+
+    function mostraFormCliente() {
+      document.getElementById("form-proprietario").classList.add("nascosto");
+      document.getElementById("form-cliente").classList.remove("nascosto");
+    }
+
+
+    // ---------- 5. LOGIN ----------
+
+    function accediCliente() {
+      // Prendo quello che ha scritto il cliente
+      const nome = document.getElementById("nome").value.trim();
+      const telefono = document.getElementById("telefono").value.replace(/\s/g, ""); // tolgo gli spazi
+      const tavolo = document.getElementById("tavolo").value;
+      const errore = document.getElementById("errore-cliente");
+
+      // Controllo che sia tutto giusto
+      if (nome.length < 2) { errore.textContent = "Scrivi il tuo nome."; return; }
+      if (!/^\+?[0-9]{9,13}$/.test(telefono)) { errore.textContent = "Il numero di telefono non sembra corretto."; return; }
+      if (!tavolo || tavolo < 1) { errore.textContent = "Indica il numero del tavolo."; return; }
+
+      // Tutto ok: salvo l'utente e apro il menù
+      errore.textContent = "";
+      utente = { nome: nome, telefono: telefono, tavolo: tavolo, proprietario: false };
+      localStorage.setItem("anfiteatro_utente", JSON.stringify(utente));
+      apriMenu();
+    }
+
+    function accediProprietario() {
+      const password = document.getElementById("password").value;
+      if (password !== PASSWORD_PROPRIETARIO) {
+        document.getElementById("errore-proprietario").textContent = "Password sbagliata.";
+        return;
+      }
+      document.getElementById("errore-proprietario").textContent = "";
+      utente = { nome: "Proprietario", tavolo: "—", proprietario: true };
+      localStorage.setItem("anfiteatro_utente", JSON.stringify(utente));
+      apriAdmin();
+    }
+
+    function esci() {
+      utente = null;
+      carrello = {};
+      localStorage.removeItem("anfiteatro_utente");
+      document.getElementById("password").value = "";
+      mostraFormCliente();
+      mostraSchermata("login");
+    }
+
+
+    // ---------- 6. IL MENÙ DEL CLIENTE ----------
+
+    function apriMenu() {
+      document.getElementById("saluto").textContent = "Ciao " + utente.nome + " · Tavolo " + utente.tavolo;
+      // Il pulsante "Gestisci" lo vede solo il proprietario
+      document.getElementById("btn-gestisci").classList.toggle("nascosto", !utente.proprietario);
+      disegnaSchede();
+      disegnaMenu();
+      aggiornaCarrello();
+      mostraSchermata("menu");
+    }
+
+    function disegnaSchede() {
+      document.getElementById("schede").innerHTML = CATEGORIE.map(c =>
+        `<button class="scheda ${c === categoriaAttiva ? "attiva" : ""}" onclick="cambiaCategoria('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function cambiaCategoria(categoria) {
+      categoriaAttiva = categoria;
+      disegnaSchede();
+      disegnaMenu();
+    }
+
+    // Mostra la foto se c'è, altrimenti l'emoji
+    function disegnaFoto(p) {
+      return p.immagine ? `<img src="${p.immagine}" alt="">` : p.emoji;
+    }
+
+    function disegnaMenu() {
+      const lista = document.getElementById("lista-prodotti");
+      const filtrati = prodotti.filter(p => p.categoria === categoriaAttiva);
+
+      if (filtrati.length === 0) {
+        lista.innerHTML = '<p style="text-align:center; color:var(--grigio); margin-top:30px">Nessun prodotto in questa categoria.</p>';
+        return;
+      }
+
+      lista.innerHTML = filtrati.map(p => `
+      <div class="prodotto">
+        <div class="foto">${disegnaFoto(p)}</div>
+        <div class="info">
+          <h3>${pulisci(p.nome)}</h3>
+          <p>${pulisci(p.descrizione)}</p>
+          <span class="prezzo">${euro(p.prezzo)}</span>
+        </div>
+        <div class="quantita">
+          ${carrello[p.id] ? `<button class="meno" onclick="togli(${p.id})">−</button><span>${carrello[p.id]}</span>` : ""}
+          <button class="piu" onclick="aggiungi(${p.id})">+</button>
+        </div>
+      </div>
+    `).join("");
+    }
+
+    function aggiungi(id) {
+      carrello[id] = (carrello[id] || 0) + 1;
+      disegnaMenu();
+      aggiornaCarrello();
+    }
+
+    function togli(id) {
+      carrello[id] = carrello[id] - 1;
+      if (carrello[id] <= 0) delete carrello[id];
+      disegnaMenu();
+      aggiornaCarrello();
+    }
+
+    // Restituisce la lista di cosa c'è nel carrello, con prodotto e quantità
+    function righeCarrello() {
+      return Object.keys(carrello)
+        .map(id => ({ prodotto: prodotti.find(p => p.id == id), quantita: carrello[id] }))
+        .filter(riga => riga.prodotto); // salta i prodotti eliminati nel frattempo
+    }
+
+    function aggiornaCarrello() {
+      let articoli = 0, totale = 0;
+      righeCarrello().forEach(riga => {
+        articoli += riga.quantita;
+        totale += riga.quantita * riga.prodotto.prezzo;
+      });
+      document.getElementById("numero-articoli").textContent = articoli + (articoli === 1 ? " articolo" : " articoli");
+      document.getElementById("totale").textContent = euro(totale);
+    }
+
+    function inviaOrdine() {
+      const righe = righeCarrello();
+      if (righe.length === 0) {
+        mostraFinestra('<div class="icona">🛒</div><h2>Il carrello è vuoto</h2><p>Aggiungi qualcosa con il +</p>');
+        return;
+      }
+      let totale = 0;
+      let testoWhatsApp = "🧾 Nuovo ordine – Anfiteatro Caffè\nTavolo " + utente.tavolo + "\n\n";
+
+      const elenco = righe.map(r => {
+        const prezzoRiga = r.quantita * r.prodotto.prezzo;
+        totale += prezzoRiga;
+        testoWhatsApp += r.quantita + "× " + r.prodotto.nome + " – " + euro(prezzoRiga) + "\n";
+        return `<li><span>${r.quantita}× ${pulisci(r.prodotto.nome)}</span><span>${euro(prezzoRiga)}</span></li>`;
+      }).join("");
+
+      testoWhatsApp += "\nTotale: " + euro(totale);
+
+      // Nel messaggio mettiamo SOLO tavolo, prodotti e totale: niente nome, niente telefono
+      linkWhatsApp = "https://wa.me/" + NUMERO_WHATSAPP + "?text=" + encodeURIComponent(testoWhatsApp);
+
+      document.getElementById("contenuto-finestra").innerHTML = `
+      <div class="icona">🧾</div>
+      <h2>Il tuo ordine</h2>
+      <p>Tavolo ${utente.tavolo}</p>
+      <ul>${elenco}</ul>
+      <h3>Totale: ${euro(totale)}</h3>
+      <button class="btn btn-verde" onclick="apriWhatsApp()">📲 Invia su WhatsApp</button>
+      <button class="btn btn-bordo" onclick="chiudiFinestra()">Modifica ordine</button>
+    `;
+      document.getElementById("finestra").classList.remove("nascosto");
+    }
+
+    // Svuoto il carrello e porto il cliente su WhatsApp con il messaggio già scritto.
+    // Uso "location.href" (apre nella stessa scheda): funziona anche dove
+    // l'apertura di nuove schede è bloccata. Sul telefono si apre direttamente l'app WhatsApp.
+    let linkWhatsApp = ""; // qui teniamo il link dell'ultimo ordine
+
+    function apriWhatsApp() {
+      const link = linkWhatsApp;
+      carrello = {};
+      aggiornaCarrello();
+      disegnaMenu();
+      window.location.href = link;
+    }
+
+    function chiamaCameriere() {
+      mostraFinestra(`<div class="icona">🙋</div><h2>Arriviamo!</h2><p>Un cameriere sta venendo al tavolo ${utente.tavolo}.</p>`);
+    }
+
+
+    // ---------- 7. AREA PROPRIETARIO ----------
+
+    function apriAdmin() {
+      disegnaAdmin();
+      mostraSchermata("admin");
+    }
+
+    // Disegna una "scheda modificabile" per ogni prodotto
+    function disegnaAdmin() {
+      document.getElementById("lista-admin").innerHTML = prodotti.map(p => `
+      <div class="card">
+        <div class="carica-foto">
+          <div class="foto">${disegnaFoto(p)}</div>
+          <div>
+            <label class="btn-foto" for="foto-${p.id}">📷 Cambia foto</label>
+            <input class="nascosto" type="file" accept="image/*" id="foto-${p.id}" onchange="caricaImmagine(${p.id}, this.files[0])">
+            ${p.immagine ? `<button class="link" style="width:auto; margin-top:8px" onclick="rimuoviImmagine(${p.id})">Togli foto</button>` : ""}
+          </div>
+        </div>
+
+        <label>Nome</label>
+        <input value="${pulisci(p.nome)}" onchange="modifica(${p.id}, 'nome', this.value)">
+
+        <label>Descrizione</label>
+        <input value="${pulisci(p.descrizione)}" onchange="modifica(${p.id}, 'descrizione', this.value)">
+
+        <div class="riga">
+          <div>
+            <label>Prezzo (€)</label>
+            <input type="number" step="0.10" min="0" value="${p.prezzo}" onchange="modifica(${p.id}, 'prezzo', this.value)">
+          </div>
+          <div>
+            <label>Categoria</label>
+            <select onchange="modifica(${p.id}, 'categoria', this.value)">
+              ${CATEGORIE.map(c => `<option ${c === p.categoria ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <label>Emoji (si vede se non c'è la foto)</label>
+        <input value="${p.emoji}" onchange="modifica(${p.id}, 'emoji', this.value)">
+
+        <button class="btn btn-rosso" onclick="eliminaProdotto(${p.id})">🗑 Elimina prodotto</button>
+      </div>
+    `).join("");
+    }
+
+    // Cambia un campo (nome, prezzo, ecc.) di un prodotto e salva
+    function modifica(id, campo, valore) {
+      const p = prodotti.find(p => p.id === id);
+      if (campo === "prezzo") {
+        valore = parseFloat(String(valore).replace(",", "."));
+        if (isNaN(valore) || valore < 0) {
+          mostraFinestra('<div class="icona">⚠️</div><h2>Prezzo non valido</h2>');
+          disegnaAdmin();
+          return;
+        }
+      }
+      p[campo] = valore;
+      salvaProdotti();
+    }
+
+    // Carica una foto dal telefono/computer, la rimpicciolisce e la salva
+    function caricaImmagine(id, file) {
+      if (!file) return;
+      const p = prodotti.find(p => p.id === id);
+      const lettore = new FileReader();
+      lettore.onload = evento => {
+        const img = new Image();
+        img.onload = () => {
+          // Rimpicciolisco la foto a massimo 300 pixel (così occupa poco spazio)
+          const scala = Math.min(1, 300 / Math.max(img.width, img.height));
+          const tela = document.createElement("canvas");
+          tela.width = img.width * scala;
+          tela.height = img.height * scala;
+          tela.getContext("2d").drawImage(img, 0, 0, tela.width, tela.height);
+
+          const vecchia = p.immagine;
+          p.immagine = tela.toDataURL("image/jpeg", 0.75);
+          if (!salvaProdotti()) p.immagine = vecchia; // se non c'è spazio, rimetto quella di prima
+          disegnaAdmin();
+        };
+        img.src = evento.target.result;
+      };
+      lettore.readAsDataURL(file);
+    }
+
+    function rimuoviImmagine(id) {
+      prodotti.find(p => p.id === id).immagine = "";
+      salvaProdotti();
+      disegnaAdmin();
+    }
+
+    function aggiungiProdotto() {
+      prodotti.unshift({
+        id: Date.now(), // un numero sempre diverso
+        categoria: CATEGORIE[0],
+        nome: "Nuovo prodotto",
+        descrizione: "",
+        prezzo: 0,
+        emoji: "🍽️",
+        immagine: ""
+      });
+      salvaProdotti();
+      disegnaAdmin();
+    }
+
+    function eliminaProdotto(id) {
+      const p = prodotti.find(p => p.id === id);
+      if (!confirm('Vuoi davvero eliminare "' + p.nome + '"?')) return;
+      prodotti = prodotti.filter(p => p.id !== id);
+      delete carrello[id];
+      salvaProdotti();
+      disegnaAdmin();
+    }
+
+    function ripristinaMenu() {
+      if (!confirm("Torno al menù originale? Perderai tutte le modifiche.")) return;
+      prodotti = JSON.parse(JSON.stringify(PRODOTTI_INIZIALI));
+      salvaProdotti();
+      disegnaAdmin();
+    }
+
+
+    // ---------- 8. PICCOLI AIUTANTI ----------
+
+    // Trasforma 1.5 in "€ 1,50"
+    function euro(numero) {
+      return "€ " + Number(numero).toFixed(2).replace(".", ",");
+    }
+
+    // Evita che simboli strani nei testi (< > " &) rompano la pagina
+    function pulisci(testo) {
+      return String(testo || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function mostraFinestra(html) {
+      document.getElementById("contenuto-finestra").innerHTML =
+        html + '<button class="btn btn-blu" onclick="chiudiFinestra()">Chiudi</button>';
+      document.getElementById("finestra").classList.remove("nascosto");
+    }
+
+    function chiudiFinestra(evento) {
+      // Se clicchi dentro la finestra (non sullo sfondo) non la chiudo
+      if (evento && evento.target.id !== "finestra") return;
+      document.getElementById("finestra").classList.add("nascosto");
+    }
+
+    // Piccolo messaggio verde "✓ Salvato" che sparisce da solo
+    function mostraAvviso(testo) {
+      const div = document.createElement("div");
+      div.className = "avviso";
+      div.textContent = testo;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 1200);
+    }
+
+
+    // ---------- 9. QUANDO SI APRE LA PAGINA ----------
+    // Se avevi già fatto il login, ti porto direttamente dentro.
+    const utenteSalvato = localStorage.getItem("anfiteatro_utente");
+    if (utenteSalvato) {
+      utente = JSON.parse(utenteSalvato);
+      if (utente.proprietario) apriAdmin();
+      else apriMenu();
+    }
+
+  </script>
+
+  <!-- Aggiorna una volta il menù salvato nel browser (foto e drink nuovi) -->
+  <script src="aggiornamento-menu.js"></script>
+
+  <!-- Abbellimenti e automatismi (schermata "Benvenuti", animazioni...).
+     Va caricato DOPO lo script qui sopra, perché ne usa le funzioni. -->
+  <script src="abbellimenti.js"></script>
+  <script src="dettaglio.js"></script>
+</body>
+
+</html>

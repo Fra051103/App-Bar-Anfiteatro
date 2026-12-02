@@ -1,0 +1,544 @@
+/* =========================================================
+   PAGINA DI DETTAGLIO DEL PRODOTTO – stile
+   Va collegato nel <head> di index.html, dopo effetti.css:
+     <link rel="stylesheet" href="dettaglio.css">
+   Usa i colori del tema (giorno/sera) di effetti.css; se il
+   tema è spento, usa quelli di style.css.
+   ========================================================= */
+
+.fx-dettaglio,
+.fx-det-volo,
+.fx-admin-det {
+  --d-sfondo: var(--cioccolato);
+  --d-superficie: var(--superficie);
+  --d-testo: var(--beige);
+  --d-titoli: var(--rosa);
+  --d-testo-2: var(--rosa-spento);
+  --d-linea: var(--linea);
+  --d-accento: var(--fx-accento, var(--rosa));
+  --d-accento-testo: var(--fx-accento-testo, var(--cioccolato));
+  --d-verde: var(--fx-verde-testo, var(--rosa));
+  --d-ombra: var(--fx-ombra, rgba(0, 0, 0, 0.3));
+  --d-foto: var(--fx-foto-sfondo, rgba(255, 255, 255, 0.08));
+}
+
+/* Mentre il dettaglio è aperto, la pagina sotto non scorre */
+html.fx-det-blocca,
+html.fx-det-blocca body { overflow: hidden; }
+
+
+/* ---------- SUGGERIMENTO NEL MENÙ: le card si possono toccare ---------- */
+#lista-prodotti .foto,
+#lista-prodotti .info { cursor: pointer; }
+#lista-prodotti .info h3::after {
+  content: " ›";
+  color: var(--fx-verde-testo, var(--rosa-spento));
+}
+#lista-prodotti .foto:focus-visible {
+  outline: 2px solid var(--fx-accento, var(--rosa));
+  outline-offset: 3px;
+}
+
+
+/* ---------- LA PAGINA ---------- */
+.fx-dettaglio {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--d-sfondo);
+  color: var(--d-testo);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.fx-dettaglio[hidden] { display: none; }
+.fx-dettaglio.fx-aperta { opacity: 1; }
+
+.fx-det-pannello {
+  position: absolute;
+  inset: 0;
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--d-sfondo);
+  overflow: hidden;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Apertura senza card di partenza: sale dal basso */
+.fx-dettaglio.fx-da-sotto .fx-det-pannello { animation: fx-det-sale-pannello .42s cubic-bezier(.2, .8, .2, 1); }
+@keyframes fx-det-sale-pannello { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Chiusura: scende verso il basso */
+.fx-dettaglio.fx-esce-giu .fx-det-pannello { transform: translateY(60px); }
+
+/* Cambio prodotto (carosello / indietro) */
+.fx-det-pannello.fx-entra-destra { animation: fx-entra-destra .38s cubic-bezier(.2, .8, .2, 1); }
+.fx-det-pannello.fx-entra-sinistra { animation: fx-entra-sinistra .38s cubic-bezier(.2, .8, .2, 1); }
+@keyframes fx-entra-destra { from { transform: translateX(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fx-entra-sinistra { from { transform: translateX(-40%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.fx-det-scorri {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 120px;          /* spazio per la barra in basso */
+}
+
+
+/* ---------- FOTO GRANDE IN CIMA ---------- */
+.fx-det-hero {
+  position: relative;
+  height: clamp(280px, 48vh, 440px);
+  overflow: hidden;
+}
+.fx-det-media,
+.fx-det-volo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, var(--d-foto), transparent 70%),
+    var(--d-superficie);
+}
+.fx-det-media { position: absolute; inset: 0; font-size: 7rem; }
+.fx-det-media img,
+.fx-det-volo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Zoom lento "Ken Burns" */
+.fx-det-media > * { animation: fx-ken-burns 16s ease-in-out infinite alternate; }
+@keyframes fx-ken-burns {
+  from { transform: scale(1) translate(0, 0); }
+  to   { transform: scale(1.14) translate(-2%, -3%); }
+}
+
+/* Sfumatura verso il basso: in alto un velo scuro per le icone, in basso il colore della pagina */
+.fx-det-sfumatura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .28) 0%, transparent 28%, transparent 48%, var(--d-sfondo) 100%);
+}
+
+/* Nome e prezzo sopra la foto */
+.fx-det-intestazione { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 24px 14px; }
+.fx-det-nome {
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--d-titoli);
+  margin: 0 0 10px;
+}
+.fx-det-prezzo {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: var(--d-accento);
+  color: var(--d-accento-testo);
+  font-weight: 700;
+  font-style: italic;
+}
+.fx-det-nelcarrello { margin-left: 10px; font-size: 13px; color: var(--d-testo-2); }
+
+/* Crediti della foto (richiesti dalle licenze), in piccolo sotto la foto */
+.fx-det-credito {
+  margin: 2px 24px 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--d-testo-2);
+  opacity: .75;
+}
+.fx-det-credito:empty { display: none; }
+
+/* La copia della foto che "vola" tra card e pagina */
+.fx-det-volo { position: fixed; z-index: 300; pointer-events: none; margin: 0; }
+
+
+/* ---------- PULSANTI ROTONDI IN ALTO (indietro e cuore) ---------- */
+.fx-det-tondo {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(10, 15, 30, .45);
+  color: #fff;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform .15s ease;
+}
+.fx-det-tondo:active { transform: scale(.9); }
+.fx-det-indietro { left: 14px; }
+.fx-det-cuore { right: 14px; font-size: 22px; }
+
+/* Cuore preferiti con "scoppio" */
+.fx-cuore-icona { display: inline-block; line-height: 1; }
+.fx-det-cuore.attivo { color: #FF5A6E; }
+.fx-det-cuore.scoppio .fx-cuore-icona { animation: fx-cuore-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes fx-cuore-pop { 0% { transform: scale(.5); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+.fx-particella {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #FF5A6E;
+  opacity: 0;
+  pointer-events: none;
+}
+.fx-particella:nth-child(odd) { background: var(--d-accento); }
+.fx-det-cuore.scoppio .fx-particella { animation: fx-particella .6s ease-out; }
+@keyframes fx-particella {
+  0%   { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-32px) scale(.4); }
+}
+
+
+/* ---------- CONTENUTO ---------- */
+.fx-det-corpo { padding: 6px 24px 24px; }
+.fx-det-sezione { margin-top: 26px; }
+.fx-det-sezione:first-child { margin-top: 10px; }
+
+/* Le sezioni entrano dal basso una dopo l'altra */
+.fx-dettaglio.fx-aperta .fx-det-sezione {
+  animation: fx-det-sale .5s ease both;
+  animation-delay: calc(220ms + var(--i, 0) * 90ms);
+}
+@keyframes fx-det-sale { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.fx-det-sezione h3 {
+  font-size: 13px;
+  letter-spacing: .14em;
+  color: var(--d-testo-2);
+  margin-bottom: 12px;
+}
+.fx-det-descrizione { font-size: 16px; line-height: 1.7; color: var(--d-testo); }
+
+/* Tempo con orologio animato */
+.fx-det-tempo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--d-linea);
+  border-radius: 16px;
+  background: var(--d-superficie);
+}
+.fx-det-tempo strong { color: var(--d-verde); }
+.fx-orologio { width: 36px; height: 36px; flex-shrink: 0; }
+.fx-orologio circle { fill: none; stroke: var(--d-verde); stroke-width: 2.5; }
+.fx-orologio line { stroke: var(--d-titoli); stroke-width: 2.5; stroke-linecap: round; transform-origin: 18px 18px; }
+.fx-orologio .fx-perno { fill: var(--d-verde); stroke: none; }
+.fx-lancetta-min { animation: fx-gira 3s linear infinite; }
+.fx-lancetta-ore { animation: fx-gira 36s linear infinite; }
+@keyframes fx-gira { to { transform: rotate(360deg); } }
+
+/* Ingredienti a "chip" */
+.fx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-chip {
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--d-linea);
+  background: var(--d-superficie);
+  color: var(--d-testo);
+  font-size: 13px;
+  opacity: 0;
+  animation: fx-chip .4s ease forwards;
+  animation-delay: calc(450ms + var(--j, 0) * 70ms);
+}
+@keyframes fx-chip { from { opacity: 0; transform: translateY(8px) scale(.85); } to { opacity: 1; transform: none; } }
+
+/* Allergeni con icone */
+.fx-allergeni {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.fx-allergeni li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--d-superficie);
+  border: 1px solid var(--d-linea);
+  font-size: 13px;
+}
+.fx-allergene-icona {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--d-foto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+.fx-nota { font-size: 12px; font-style: italic; color: var(--d-testo-2); margin-top: 10px; }
+
+
+/* ---------- TIMELINE "COME LO PREPARIAMO" ---------- */
+.fx-timeline { position: relative; }
+.fx-timeline-binario {
+  position: absolute;
+  left: 19px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  background: var(--d-linea);
+  overflow: hidden;
+}
+/* La parte colorata che si "riempie" scorrendo (scaleY da 0 a 1) */
+.fx-timeline-piena {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--d-accento), var(--d-verde));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform .15s linear;
+}
+.fx-passi { list-style: none; }
+.fx-passo {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 8px 0;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.fx-passo.visibile { opacity: 1; transform: none; }
+.fx-passo-num {
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--d-linea);
+  background: var(--d-sfondo);
+  color: var(--d-titoli);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  transition: background .4s ease, border-color .4s ease, color .4s ease;
+}
+.fx-passo.visibile .fx-passo-num {
+  background: var(--d-accento);
+  border-color: var(--d-accento);
+  color: var(--d-accento-testo);
+}
+.fx-passo-testo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--d-superficie);
+  border: 1px solid var(--d-linea);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.fx-passo-icona { font-size: 1.4rem; flex-shrink: 0; }
+
+
+/* ---------- CAROSELLO "SI ABBINA BENE CON" ---------- */
+.fx-det-carosello {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 24px 8px;
+  margin: 0 -24px;
+  scrollbar-width: none;
+}
+.fx-det-carosello::-webkit-scrollbar { display: none; }
+.fx-abb-card {
+  flex: 0 0 140px;
+  scroll-snap-align: start;
+  scroll-margin-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid var(--d-linea);
+  background: var(--d-superficie);
+  color: var(--d-testo);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.fx-abb-card:active { transform: scale(.96); }
+.fx-abb-foto {
+  height: 88px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  background: var(--d-foto);
+  margin-bottom: 4px;
+}
+.fx-abb-foto img { width: 100%; height: 100%; object-fit: cover; }
+.fx-abb-nome { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.fx-abb-prezzo { font-size: 12px; color: var(--d-verde); font-weight: 600; }
+
+
+/* ---------- BARRA IN BASSO: quantità + aggiungi ---------- */
+.fx-det-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--d-superficie);
+  border-top: 1px solid var(--d-linea);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 30px var(--d-ombra);
+  transform: translateY(110%);
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1) .15s;
+}
+.fx-dettaglio.fx-aperta .fx-det-barra { transform: none; }
+
+.fx-det-quantita {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--d-linea);
+  border-radius: 9999px;
+}
+.fx-det-quantita button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--d-titoli);
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform .1s ease;
+}
+.fx-det-quantita button:active { transform: scale(.85); }
+.fx-det-quantita .fx-q-piu { background: var(--d-accento); color: var(--d-accento-testo); }
+.fx-q-numero { min-width: 26px; text-align: center; font-weight: 700; display: inline-block; }
+
+/* Numeri che "scorrono" su o giù */
+.fx-q-su { animation: fx-q-su .25s ease; }
+.fx-q-giu { animation: fx-q-giu .25s ease; }
+@keyframes fx-q-su { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fx-q-giu { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.fx-det-aggiungi {
+  flex: 1;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--d-accento);
+  color: var(--d-accento-testo);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px var(--d-ombra);
+  transition: transform .1s ease, background .3s ease;
+}
+.fx-det-aggiungi:active { transform: scale(.97); }
+.fx-det-aggiungi.fx-ok { background: #2E9E4F; color: #fff; }
+.fx-det-totale { display: inline-block; }
+
+
+/* ---------- AREA PROPRIETARIO: riquadro "Scheda dettaglio" ---------- */
+.fx-admin-det {
+  margin-top: 18px;
+  padding: 2px 14px 14px;
+  border: 1px solid var(--d-linea);
+  border-radius: 16px;
+}
+.fx-admin-det summary {
+  cursor: pointer;
+  padding: 12px 0 8px;
+  font-weight: 600;
+  color: var(--d-titoli);
+}
+.fx-admin-det summary span { font-weight: 400; font-size: 12px; color: var(--d-testo-2); }
+.fx-admin-det textarea {
+  width: 100%;
+  padding: 10px 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--d-linea);
+  color: var(--d-testo);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.fx-admin-det textarea:focus { outline: none; border-bottom-color: var(--d-accento); }
+.fx-admin-aiuto { font-size: 12px; color: var(--d-testo-2); margin-top: 4px; }
+.fx-admin-scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Le etichette-scelta non devono prendere lo stile delle etichette normali */
+.fx-admin-det .fx-admin-scelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--d-linea);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--d-testo);
+  cursor: pointer;
+}
+.fx-admin-det .fx-admin-scelta:has(input:checked) { border-color: var(--d-accento); background: var(--d-foto); }
+.fx-admin-det .fx-admin-scelta input {
+  width: auto;
+  padding: 0;
+  border: none;
+  accent-color: var(--d-accento);
+}
+
+
+/* ---------- RIDUCI MOVIMENTO ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fx-dettaglio,
+  .fx-det-pannello,
+  .fx-det-barra,
+  .fx-passo,
+  .fx-timeline-piena { transition: none !important; }
+  .fx-det-media > *,
+  .fx-dettaglio.fx-aperta .fx-det-sezione,
+  .fx-chip,
+  .fx-lancetta-min,
+  .fx-lancetta-ore,
+  .fx-det-pannello { animation: none !important; }
+  .fx-chip,
+  .fx-passo { opacity: 1; transform: none; }
+}

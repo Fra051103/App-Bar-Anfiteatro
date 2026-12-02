@@ -1,0 +1,591 @@
+/* =========================================================
+   STILE "COCKTAIL NEON" – Anfiteatro Caffè
+   Ispirato all'immagine Design/Design Da Copiare.jpg:
+   fondo cioccolato scuro, testi rosa cipria, titoli in
+   maiuscolo corsivo, effetto neon, bottoni a pillola.
+   (Lo stile precedente è salvato in style-notturno-indaco.css)
+   ========================================================= */
+
+/* Font: Jost, simile a Futura. Serve internet: senza, si usano i font di sistema. */
+@import url("https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap");
+
+/* ---------- 1. COLORI, FONT E MISURE ---------- */
+:root {
+  /* Palette presa dall'immagine */
+  --cioccolato: #151012;       /* sfondo in alto */
+  --bordeaux: #3A2326;         /* sfondo in basso */
+  --superficie: #1F1517;       /* carrello, finestre, barra schede */
+  --rosa: #EBB8B2;             /* titoli, nomi, prezzi, bottoni principali */
+  --rosa-neon: #F6CEC8;        /* titolo con effetto neon */
+  --alone: #E8A39B;            /* bagliore del neon */
+  --rosa-spento: #C4A29D;      /* sottotitoli, etichette, testi secondari */
+  --beige: #E8DED8;            /* testo normale */
+  --linea: #4A3134;            /* linee sottili */
+  --errore-colore: #F09A8F;    /* errori e azioni "pericolose" (non c'è nell'immagine) */
+
+  /* Nomi VECCHI mantenuti con i colori NUOVI:
+     li usano ancora alcuni stili scritti dentro index.html e nel JavaScript */
+  --verde: var(--rosa);
+  --verde-chiaro: rgba(235, 184, 178, 0.12);
+  --blu: var(--cioccolato);
+  --sfondo: var(--cioccolato);
+  --grigio: var(--rosa-spento);
+
+  --font: "Jost", "Futura", "Century Gothic", "Trebuchet MS", system-ui, sans-serif;
+
+  --pillola: 9999px;
+  --space-xs: 0.375rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.25rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --margine: 1.5rem;
+}
+
+/* ---------- 2. BASE ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Sfondo sfumato dal cioccolato al bordeaux, come nell'immagine */
+html {
+  min-height: 100%;
+  background: linear-gradient(180deg, var(--cioccolato) 0%, #241619 55%, var(--bordeaux) 100%) fixed;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.75;           /* tanto spazio tra le righe, come nelle descrizioni */
+  color: var(--beige);
+  background: transparent;
+  min-height: 100vh;
+}
+
+/* Le linee orizzontali sottili in fondo allo schermo (solo decorazione) */
+body::before {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 30vh;
+  background: repeating-linear-gradient(to bottom, transparent 0 34px, rgba(74, 49, 52, 0.55) 34px 35px);
+  pointer-events: none;        /* non blocca i tocchi */
+  z-index: -1;
+}
+
+::-webkit-scrollbar { display: none; }
+
+/* Classe usata dal JavaScript per cambiare schermata: NON toccare */
+.nascosto { display: none !important; }
+
+/* Titoli: maiuscolo, grassetto, corsivo, rosa */
+h1, h2, h3 {
+  font-family: var(--font);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--rosa);
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+h2 { font-size: 20px; margin-bottom: var(--space-sm); }
+h3 { font-size: 17px; }
+
+/* ---------- 3. INTESTAZIONI CON EFFETTO NEON ---------- */
+header {
+  padding: var(--space-xl) var(--margine) var(--space-lg);
+  text-align: center;
+  color: var(--beige);
+}
+
+header h1 {
+  font-size: 30px;
+  letter-spacing: 0.14em;
+  /* Lettere "a righe" come il neon dell'immagine */
+  background: repeating-linear-gradient(to bottom, var(--rosa-neon) 0 3px, rgba(246, 206, 200, 0.55) 3px 4px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Il bagliore intorno alle lettere */
+  filter: drop-shadow(0 0 6px rgba(232, 163, 155, 0.75)) drop-shadow(0 0 18px rgba(232, 163, 155, 0.35));
+}
+header p {
+  font-size: 12px;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--rosa-spento);
+  margin-top: var(--space-sm);
+}
+
+/* Intestazione con i bottoni (schermate menù e proprietario) */
+.barra-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+.barra-header > div:first-child { text-align: left; min-width: 0; }
+.barra-header > div:last-child { display: flex; gap: var(--space-xs); flex-shrink: 0; }
+.barra-header h1 { font-size: 20px; letter-spacing: 0.08em; }
+
+.btn-piccolo {
+  background: transparent;
+  border: 1px solid var(--rosa-spento);
+  color: var(--rosa);
+  padding: 7px 14px;
+  border-radius: var(--pillola);
+  font-family: var(--font);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.btn-piccolo:hover { background: var(--rosa); color: var(--cioccolato); }
+
+/* ---------- 4. CONTENITORE E RIQUADRI ---------- */
+.contenitore { max-width: 640px; margin: 0 auto; padding: var(--space-md) var(--margine); }
+
+/* Nell'immagine non ci sono riquadri: qui solo una cornice leggerissima,
+   per tenere insieme i moduli (login, schede prodotto del proprietario) */
+.card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--linea);
+  border-radius: 24px;
+  padding: var(--space-lg) var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+#schermata-login .contenitore { max-width: 420px; }
+#schermata-login .card h2 { text-align: center; }
+
+/* ---------- 5. CAMPI DEL MODULO: solo una linea sotto ---------- */
+label {
+  display: block;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--rosa-spento);
+  margin: var(--space-md) 0 var(--space-xs);
+}
+
+input, select {
+  width: 100%;
+  padding: 10px 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--linea);
+  border-radius: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  color: var(--beige);
+  transition: border-color .2s;
+}
+input::placeholder { color: rgba(196, 162, 157, 0.55); }
+input:focus, select:focus { outline: none; border-bottom-color: var(--rosa); }
+select option { background: var(--superficie); color: var(--beige); }
+
+/* ---------- 6. BOTTONI A PILLOLA ---------- */
+.btn {
+  width: 100%;
+  padding: 14px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--pillola);
+  font-family: var(--font);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  margin-top: var(--space-md);
+  transition: transform .1s, box-shadow .2s;
+}
+.btn:active { transform: scale(.98); }
+a.btn { display: block; text-decoration: none; text-align: center; }
+
+/* Principale: rosa pieno con un leggero bagliore */
+.btn-verde, .btn-blu {
+  background: var(--rosa);
+  color: var(--cioccolato);
+  box-shadow: 0 0 18px rgba(232, 163, 155, 0.25);
+}
+.btn-verde:hover, .btn-blu:hover { box-shadow: 0 0 24px rgba(232, 163, 155, 0.45); }
+/* Secondario: trasparente con bordo rosa */
+.btn-bordo { background: transparent; color: var(--rosa); border-color: var(--rosa-spento); }
+/* Azione "pericolosa" (elimina, ripristina) */
+.btn-rosso { background: transparent; color: var(--errore-colore); border-color: var(--errore-colore); }
+
+/* Link testuale */
+.link {
+  background: none;
+  border: none;
+  color: var(--rosa-spento);
+  font-family: var(--font);
+  font-size: 12px;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  margin-top: var(--space-md);
+  padding: 6px;
+  width: 100%;
+}
+.link:hover { color: var(--rosa); }
+
+.errore { color: var(--errore-colore); font-size: 13px; margin-top: var(--space-sm); min-height: 1em; }
+
+/* ---------- 7. SCHEDE DELLE CATEGORIE ---------- */
+.schede {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding: var(--space-sm) var(--margine);
+  background: var(--cioccolato);
+  border-bottom: 1px solid var(--linea);
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
+.scheda {
+  flex-shrink: 0;
+  padding: 7px 16px;
+  border-radius: var(--pillola);
+  border: 1px solid var(--linea);
+  background: transparent;
+  color: var(--rosa-spento);
+  font-family: var(--font);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.scheda.attiva {
+  background: var(--rosa);
+  border-color: var(--rosa);
+  color: var(--cioccolato);
+  font-weight: 700;
+  box-shadow: 0 0 14px rgba(232, 163, 155, 0.35);
+}
+
+/* ---------- 8. PRODOTTI DEL MENÙ ----------
+   TELEFONO: tutti allineati uguali (foto a sinistra, pulsanti a destra).
+   SCHERMI LARGHI: zig-zag come nell'immagine (vedi sezione 12). */
+.prodotto {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--linea);   /* niente riquadri, solo una linea sottile */
+}
+.prodotto:last-child { border-bottom: none; }
+
+/* La foto (o l'emoji) su un cerchio con un leggero alone rosa */
+.foto {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 184, 178, 0.22) 0%, rgba(235, 184, 178, 0.04) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.foto img { width: 100%; height: 100%; object-fit: cover; }
+
+.info { flex: 1; min-width: 0; }
+.info h3 { color: var(--rosa); }
+/* La descrizione prende lo stile del sottotitolo in corsivo dell'immagine */
+.info p {
+  font-size: 12px;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  color: var(--rosa-spento);
+  margin: 2px 0 6px;
+}
+.prezzo { font-size: 16px; font-weight: 700; font-style: italic; color: var(--beige); }
+
+/* Pulsanti + e − : cerchi, sempre a destra sul telefono */
+.quantita { display: flex; align-items: center; gap: var(--space-xs); color: var(--beige); font-weight: 700; flex-shrink: 0; }
+.quantita button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  font-family: var(--font);
+  font-size: 1.2rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform .1s;
+}
+.quantita button:active { transform: scale(.9); }
+.meno { background: transparent; color: var(--rosa); border-color: var(--rosa-spento) !important; }
+.piu { background: var(--rosa); color: var(--cioccolato); box-shadow: 0 0 12px rgba(232, 163, 155, 0.35); }
+
+/* ---------- 9. CARRELLO FISSO IN BASSO ---------- */
+.carrello {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: var(--superficie);
+  border-top: 1px solid var(--linea);
+  border-radius: 24px 24px 0 0;
+  color: var(--beige);
+  padding: var(--space-sm) var(--margine);
+  padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+#numero-articoli {
+  font-size: 12px;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rosa-spento);
+}
+.carrello .totale { font-size: 20px; font-weight: 700; font-style: italic; color: var(--rosa); }
+.carrello button {
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--pillola);
+  font-family: var(--font);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+/* I due bottoni del carrello hanno lo stile scritto dentro index.html:
+   serve !important per vincere su quello, senza toccare l'HTML */
+.carrello > div:last-child > button:first-child {      /* 🙋 Cameriere: secondario */
+  background: transparent !important;
+  color: var(--rosa) !important;
+  border-color: var(--rosa-spento);
+}
+.carrello > div:last-child > button:last-child {       /* Invia ordine: principale */
+  background: var(--rosa) !important;
+  color: var(--cioccolato) !important;
+  box-shadow: 0 0 16px rgba(232, 163, 155, 0.3);
+}
+.spazio-carrello { height: 100px; }
+
+/* ---------- 10. FINESTRA A COMPARSA ---------- */
+.finestra-sfondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 7, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--margine);
+  z-index: 50;
+  animation: appari .2s;
+}
+.finestra {
+  background: linear-gradient(180deg, var(--superficie), #2a1a1d);
+  border: 1px solid var(--linea);
+  border-radius: 28px;
+  padding: var(--space-lg) var(--space-md) var(--space-md);
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  color: var(--beige);
+  animation: sali .3s ease;
+}
+.finestra p { color: var(--rosa-spento); font-style: italic; }
+.finestra h3 { margin-top: var(--space-sm); }
+.finestra .icona { font-size: 3rem; margin-bottom: var(--space-sm); }
+.finestra ul { list-style: none; text-align: left; margin: var(--space-md) 0; }
+.finestra li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--linea);
+}
+@keyframes appari { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sali { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- 11. AREA PROPRIETARIO ---------- */
+.riga { display: flex; gap: var(--space-md); }
+.riga > div { flex: 1; }
+.carica-foto { display: flex; align-items: center; gap: var(--space-md); }
+.carica-foto .foto { width: 88px; height: 88px; }
+
+/* "📷 Cambia foto" è un <label>: lo facciamo sembrare un bottone a pillola */
+.btn-foto {
+  display: inline-block;
+  margin: 0;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid var(--rosa-spento);
+  color: var(--rosa);
+  border-radius: var(--pillola);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* Messaggio "✓ Salvato" in alto */
+.avviso {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--rosa);
+  color: var(--cioccolato);
+  padding: 10px 20px;
+  border-radius: var(--pillola);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 18px rgba(232, 163, 155, 0.4);
+  z-index: 60;
+  animation: appari .2s;
+}
+
+/* ---------- 12. SCHERMI LARGHI (tablet e computer) ---------- */
+@media (min-width: 768px) {
+  header h1 { font-size: 44px; }
+  .barra-header h1 { font-size: 26px; }
+  .contenitore { max-width: 760px; padding-left: var(--space-lg); padding-right: var(--space-lg); }
+
+  /* Prodotti più ariosi e foto più grandi */
+  .prodotto { gap: var(--space-lg); padding: var(--space-lg) 0; border-bottom: none; }
+  #lista-prodotti .foto { width: 120px; height: 120px; font-size: 3.6rem; }
+  .info h3 { font-size: 20px; }
+
+  /* ZIG-ZAG: un prodotto sì e uno no viene "specchiato",
+     con il testo allineato verso la foto, come nell'immagine */
+  #lista-prodotti .prodotto:nth-child(even) { flex-direction: row-reverse; }
+  #lista-prodotti .prodotto:nth-child(even) .info { text-align: right; }
+}
+
+/* =========================================================
+   13. ABBELLIMENTI (usati da abbellimenti.js)
+   ========================================================= */
+
+/* --- Schermata di benvenuto --- */
+.benvenuto {
+  position: fixed;
+  inset: 0;
+  z-index: 100;                      /* sopra a tutto */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--margine);
+  text-align: center;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(232, 163, 155, 0.18), transparent 60%),
+    linear-gradient(180deg, var(--cioccolato) 0%, #241619 55%, var(--bordeaux) 100%);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.benvenuto.chiusura { opacity: 0; transform: scale(1.05); pointer-events: none; }
+
+.benvenuto-contenuto { max-width: 360px; width: 100%; }
+/* Ogni riga compare un po' dopo la precedente */
+.benvenuto-contenuto > * { opacity: 0; animation: benvenuto-sale .7s ease forwards; }
+.benvenuto-contenuto > :nth-child(2) { animation-delay: .15s; }
+.benvenuto-contenuto > :nth-child(3) { animation-delay: .3s; }
+.benvenuto-contenuto > :nth-child(4) { animation-delay: .5s; }
+.benvenuto-contenuto > :nth-child(5) { animation-delay: .65s; }
+.benvenuto-contenuto > :nth-child(6) { animation-delay: .8s; }
+.benvenuto-contenuto > :nth-child(7) { animation-delay: 1s; }
+@keyframes benvenuto-sale { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.benvenuto-icone { font-size: 2rem; letter-spacing: .3em; margin-bottom: var(--space-md); }
+.benvenuto-ora {
+  font-size: 13px; font-style: italic; text-transform: uppercase;
+  letter-spacing: .2em; color: var(--rosa-spento);
+}
+/* "Benvenuti" con lo stesso effetto neon del titolo */
+.benvenuto-titolo {
+  font-size: 46px;
+  letter-spacing: .12em;
+  margin: var(--space-xs) 0;
+  background: repeating-linear-gradient(to bottom, var(--rosa-neon) 0 3px, rgba(246, 206, 200, 0.55) 3px 4px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(232, 163, 155, 0.8)) drop-shadow(0 0 24px rgba(232, 163, 155, 0.4));
+}
+.benvenuto-contenuto > .benvenuto-titolo { animation: benvenuto-sale .7s ease .3s forwards, neon-sfarfalla 3s ease-in-out 1.2s infinite; }
+@keyframes neon-sfarfalla {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 1; } 47% { opacity: .6; } 49% { opacity: 1; } 51% { opacity: .75; } 53% { opacity: 1; }
+}
+.benvenuto-locale {
+  font-size: 18px; font-style: italic; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--rosa);
+}
+.benvenuto-linea {
+  width: 60px; height: 1px; margin: var(--space-md) auto;
+  background: var(--rosa-spento);
+}
+.benvenuto-testo { color: var(--beige); font-size: 15px; }
+.benvenuto-entra { max-width: 220px; margin-top: var(--space-lg); }
+
+/* --- Messaggio di saluto in alto --- */
+.messaggio-benvenuto {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 70;
+  max-width: calc(100% - 32px);
+  padding: 12px 22px;
+  border-radius: var(--pillola);
+  background: var(--superficie);
+  border: 1px solid var(--rosa-spento);
+  color: var(--rosa);
+  font-style: italic;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 0 22px rgba(232, 163, 155, 0.3);
+  animation: messaggio-scende .45s ease forwards;
+  transition: opacity .4s, transform .4s;
+}
+.messaggio-benvenuto.sparisci { opacity: 0; transform: translate(-50%, -20px); }
+@keyframes messaggio-scende { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* --- Schermata che compare con dissolvenza --- */
+.schermata-entra { animation: appari .45s ease; }
+
+/* --- Prodotti che entrano uno dopo l'altro --- */
+.prodotto-entra { animation: prodotto-sale .5s ease both; }
+@keyframes prodotto-sale { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* --- Foto/emoji che vola nel carrello --- */
+.volo-carrello {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  border-radius: 50%;
+  overflow: hidden;
+  filter: drop-shadow(0 0 10px rgba(232, 163, 155, 0.7));
+}
+.volo-carrello img { width: 100%; height: 100%; object-fit: cover; }
+
+/* --- Il totale pulsa quando cambia --- */
+.totale-pulsa { animation: totale-pulsa .45s ease; display: inline-block; }
+@keyframes totale-pulsa {
+  50% { transform: scale(1.18); text-shadow: 0 0 14px rgba(232, 163, 155, 0.9); }
+}

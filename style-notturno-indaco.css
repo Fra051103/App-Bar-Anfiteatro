@@ -1,0 +1,382 @@
+/* =========================================================
+   STILE "NOTTURNO INDACO" – Anfiteatro Caffè
+   Preso dal design in Design/Sttich (DESIGN.md + code.html)
+   e adattato alle classi e agli id di index.html.
+   ========================================================= */
+
+/* Font del design: Playfair Display (titoli) e Inter (testi).
+   Servono internet: se mancano, si usano i font di sistema. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap");
+
+/* ---------- 1. COLORI, FONT E MISURE DEL NUOVO DESIGN ---------- */
+:root {
+  /* Palette del DESIGN.md */
+  --fondo: #0A0B1A;          /* canvas: indaco quasi nero */
+  --superficie: #141633;     /* card, finestre, barre */
+  --superficie-bassa: #10122a; /* campi di testo, un gradino sotto le card */
+  --bordo: #24274A;          /* linee sottili da 1px */
+  --primario: #2E7A3A;       /* verde: bottoni e scheda attiva */
+  --primario-chiaro: #8AD88D;/* verde chiaro: prezzi (leggibile su fondo scuro) */
+  --testo: #ECEAE3;          /* bianco crema */
+  --testo-secondario: #9A9CB5; /* grigio lavanda */
+  --errore-colore: #D9706F;  /* rosso tenue */
+
+  /* Nomi VECCHI mantenuti con i colori NUOVI:
+     li usano ancora alcuni stili scritti dentro index.html e nel JavaScript */
+  --verde: var(--primario);
+  --verde-chiaro: rgba(46, 122, 58, 0.18);
+  --blu: var(--superficie);
+  --sfondo: var(--fondo);
+  --grigio: var(--testo-secondario);
+
+  /* Font */
+  --font-titoli: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-testo: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Angoli e spaziature del design */
+  --raggio-controlli: 12px;  /* bottoni, campi, schede */
+  --raggio-card: 16px;       /* card e finestre */
+  --space-xs: 0.375rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.25rem;
+  --space-lg: 2rem;
+  --margine: 1.5rem;
+}
+
+/* ---------- 2. BASE ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-testo);
+  font-size: 14px;
+  line-height: 22px;
+  background: var(--fondo);
+  color: var(--testo);
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+/* Nasconde le barre di scorrimento, come nel design */
+::-webkit-scrollbar { display: none; }
+
+/* Classe usata dal JavaScript per cambiare schermata: NON toccare */
+.nascosto { display: none !important; }
+
+/* Titoli in Playfair Display */
+h1, h2 { font-family: var(--font-titoli); font-weight: 500; color: var(--testo); }
+h2 { font-size: 24px; line-height: 32px; margin-bottom: var(--space-xs); }
+h3 { font-family: var(--font-testo); font-size: 16px; line-height: 24px; font-weight: 600; }
+
+/* ---------- 3. INTESTAZIONI ---------- */
+header {
+  background: var(--fondo);
+  color: var(--testo);
+  padding: var(--space-lg) var(--margine) var(--space-md);
+  text-align: center;
+  border-bottom: 1px solid var(--bordo);
+}
+header h1 {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+header h1 span { color: var(--primario-chiaro); }
+header p { font-size: 13px; line-height: 18px; color: var(--testo-secondario); margin-top: var(--space-xs); }
+
+.barra-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+.barra-header > div:first-child { text-align: left; }
+.barra-header > div:last-child { display: flex; gap: var(--space-xs); }
+
+/* Piccoli bottoni nell'intestazione (Gestisci, Esci): stile "secondario" */
+.btn-piccolo {
+  background: transparent;
+  border: 1px solid var(--bordo);
+  color: var(--testo);
+  padding: 8px 12px;
+  border-radius: var(--raggio-controlli);
+  font-family: var(--font-testo);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .2s;
+}
+.btn-piccolo:hover { border-color: var(--testo-secondario); }
+
+/* ---------- 4. CONTENITORE E CARD ---------- */
+.contenitore { max-width: 600px; margin: 0 auto; padding: var(--space-md) var(--margine); }
+
+.card {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-card);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+/* Schermata di login: card centrata e stretta, come nello screenshot */
+#schermata-login .contenitore { max-width: 384px; padding-top: var(--space-lg); }
+#schermata-login .card h2 { text-align: center; margin-bottom: var(--space-sm); }
+
+/* ---------- 5. CAMPI DEL MODULO ---------- */
+label {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--testo-secondario);
+  margin: var(--space-md) 0 var(--space-xs);
+}
+
+input, select {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--superficie-bassa);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-controlli);
+  font-family: var(--font-testo);
+  font-size: 14px;
+  color: var(--testo);
+  transition: border-color .2s;
+}
+input::placeholder { color: rgba(154, 156, 181, 0.6); }
+input:focus, select:focus { outline: none; border-color: var(--primario); }
+select option { background: var(--superficie); color: var(--testo); }
+
+/* ---------- 6. BOTTONI ---------- */
+.btn {
+  width: 100%;
+  padding: 14px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--raggio-controlli);
+  font-family: var(--font-testo);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  margin-top: var(--space-md);
+  transition: transform .1s, border-color .2s;
+}
+.btn:active { transform: scale(.99); }
+a.btn { display: block; text-decoration: none; text-align: center; }
+
+/* Principale: verde pieno */
+.btn-verde { background: var(--primario); color: var(--testo); }
+/* "Blu" nel nuovo design diventa un principale anch'esso (verde) */
+.btn-blu { background: var(--primario); color: var(--testo); }
+/* Secondario: trasparente con bordo sottile */
+.btn-bordo { background: transparent; color: var(--testo); border-color: var(--bordo); }
+.btn-bordo:hover { border-color: var(--testo-secondario); }
+/* Distruttivo: testo e bordo rosso tenue */
+.btn-rosso { background: transparent; color: var(--errore-colore); border-color: var(--errore-colore); }
+
+/* Link testuale (es. "Torna al login cliente") */
+.link {
+  background: none;
+  border: none;
+  color: var(--testo-secondario);
+  font-family: var(--font-testo);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: var(--space-md);
+  padding: 8px 16px;
+  width: 100%;
+  transition: color .2s;
+}
+.link:hover { color: var(--testo); }
+
+/* Messaggi di errore */
+.errore { color: var(--errore-colore); font-size: 12px; line-height: 18px; margin-top: var(--space-sm); min-height: 1em; }
+
+/* ---------- 7. SCHEDE DELLE CATEGORIE ---------- */
+.schede {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding: var(--space-sm) var(--margine);
+  background: var(--fondo);
+  border-bottom: 1px solid var(--bordo);
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
+.scheda {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--bordo);
+  background: var(--superficie);
+  color: var(--testo-secondario);
+  font-family: var(--font-testo);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.scheda.attiva { background: var(--primario); border-color: var(--primario); color: var(--testo); }
+
+/* ---------- 8. PRODOTTI DEL MENÙ ---------- */
+.prodotto {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-card);
+  padding: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.foto {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--raggio-controlli);
+  background: var(--verde-chiaro);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.foto img { width: 100%; height: 100%; object-fit: cover; }
+.info { flex: 1; min-width: 0; }
+.info h3 { color: var(--testo); }
+.info p { font-size: 14px; line-height: 22px; color: var(--testo-secondario); margin: 2px 0 4px; }
+.prezzo { font-size: 16px; font-weight: 600; color: var(--primario-chiaro); }
+
+.quantita { display: flex; align-items: center; gap: var(--space-xs); color: var(--testo); font-weight: 600; }
+.quantita button {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .1s;
+}
+.quantita button:active { transform: scale(.9); }
+.meno { background: transparent; color: var(--testo); border-color: var(--bordo) !important; }
+.piu { background: var(--primario); color: var(--testo); }
+
+/* ---------- 9. CARRELLO FISSO IN BASSO ---------- */
+.carrello {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--superficie);
+  border-top: 1px solid var(--bordo);
+  border-radius: var(--raggio-card) var(--raggio-card) 0 0;
+  color: var(--testo);
+  padding: var(--space-sm) var(--margine);
+  padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+#numero-articoli { font-size: 13px; color: var(--testo-secondario); }
+.carrello .totale { font-size: 18px; line-height: 26px; font-weight: 600; }
+.carrello button {
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--raggio-controlli);
+  font-family: var(--font-testo);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* I due bottoni del carrello hanno lo stile scritto dentro index.html:
+   serve !important per vincere su quello, senza toccare l'HTML */
+.carrello > div:last-child > button:first-child {      /* 🙋 Cameriere: secondario */
+  background: transparent !important;
+  color: var(--testo) !important;
+  border-color: var(--bordo);
+}
+.carrello > div:last-child > button:last-child {       /* Invia ordine: principale */
+  background: var(--primario) !important;
+  color: var(--testo) !important;
+}
+.spazio-carrello { height: 100px; }
+
+/* ---------- 10. FINESTRA A COMPARSA ---------- */
+.finestra-sfondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 11, 26, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--margine);
+  z-index: 50;
+  animation: appari .2s;
+}
+.finestra {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-card);
+  padding: var(--space-lg) var(--space-md) var(--space-md);
+  max-width: 384px;
+  width: 100%;
+  text-align: center;
+  color: var(--testo);
+  animation: sali .3s ease;
+}
+.finestra p { color: var(--testo-secondario); }
+.finestra h3 { margin-top: var(--space-sm); }
+.finestra .icona { font-size: 3rem; margin-bottom: var(--space-sm); }
+.finestra ul { list-style: none; text-align: left; margin: var(--space-md) 0; }
+.finestra li {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--bordo);
+}
+@keyframes appari { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sali { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- 11. AREA PROPRIETARIO ---------- */
+.riga { display: flex; gap: var(--space-sm); }
+.riga > div { flex: 1; }
+.carica-foto { display: flex; align-items: center; gap: var(--space-md); }
+.carica-foto .foto { width: 80px; height: 80px; }
+
+/* "📷 Cambia foto" è un <label>: lo facciamo sembrare un bottone secondario */
+.btn-foto {
+  display: inline-block;
+  margin: 0;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--bordo);
+  color: var(--testo);
+  border-radius: var(--raggio-controlli);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* Messaggio "✓ Salvato" che compare in alto */
+.avviso {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primario);
+  color: var(--testo);
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 60;
+  animation: appari .2s;
+}
+
+/* ---------- 12. TABLET E COMPUTER ---------- */
+@media (min-width: 640px) {
+  .contenitore { padding-left: var(--space-lg); padding-right: var(--space-lg); }
+  header h1 { font-size: 32px; line-height: 40px; }
+}
